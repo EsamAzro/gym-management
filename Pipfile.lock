@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "bb3d4bcd8044241b23ce30c2516f0c95cc29b4981bc0f3d36f2e10c87eddf000"
+            "sha256": "d4e1193f904439d25a58c189daa867939f56fdb72affd76fd41f1fb3ff2290dd"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -16,6 +16,23 @@
         ]
     },
     "default": {
+        "asgiref": {
+            "hashes": [
+                "sha256:3304fce373d20fcfe5aa986f489e93981e8ef83a002c6fa2525d7a549048f928",
+                "sha256:45b323f140cf35211151344b25541a7221a54ac103353dff0eb9ef3a70817bf9"
+            ],
+            "markers": "python_version >= '3.11'",
+            "version": "==3.14.0"
+        },
+        "django": {
+            "hashes": [
+                "sha256:6c132cd980c9392b06807d4ca52d72530d631dc65a85d9dacede00a780cefbbe",
+                "sha256:86a2aacd59b817e4d6ac2ebfe22356c58f66f7b24e503f71b7c2fead677ee48b"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.12'",
+            "version": "==6.1"
+        },
         "psycopg": {
             "extras": [
                 "binary"
@@ -107,6 +124,14 @@
             "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==1.2.4"
+        },
+        "sqlparse": {
+            "hashes": [
+                "sha256:3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f",
+                "sha256:ca722573f848ff2d30e40ea30f53a104b7dea7635ea9285891263eb2c58fb6e7"
+            ],
+            "markers": "python_version >= '3.10'",
+            "version": "==0.6.1"
         },
         "tzdata": {
             "hashes": [
