@@ -1,6 +1,7 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
-# Create your models here.
 
 class TimeStampedModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
@@ -17,9 +18,9 @@ class User(TimeStampedModel):
         TRAINER = "TRAINER", "Trainer"
         MEMBER = "MEMBER", "Member"
 
-    full_name = models.CharField(max_length=150)
+    full_name = models.CharField(max_length=15)
     phone = models.CharField(max_length=30, unique=True)
-    email = models.EmailField(max_length=254, unique=True, null=True, blank=True)
+    email = models.EmailField(max_length=25, unique=True, null=True, blank=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
     is_active = models.BooleanField(default=True)
 
@@ -36,13 +37,12 @@ class MemberProfile(TimeStampedModel):
         MALE = "MALE", "Male"
         FEMALE = "FEMALE", "Female"
 
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        unique=True,
-        related_name="member_profile",
-    )
-    code = models.CharField(max_length=50, unique=True)
+    user = models.OneToOneField(
+    User,
+    on_delete=models.CASCADE,
+    related_name="member_profile",
+)
+    code = models.CharField(max_length=50, unique=True, blank=True)
     birth_date = models.DateField(null=True, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, null=True, blank=True)
     notes = models.TextField(null=True, blank=True)
@@ -50,6 +50,25 @@ class MemberProfile(TimeStampedModel):
     class Meta:
         db_table = "member_profiles"
         ordering = ["-created_at"]
+
+    def clean(self):
+        super().clean()
+        if self.user_id and self.user.role != User.Role.MEMBER:
+            raise ValidationError(
+                {"user": "لا يمكن إنشاء ملف مشترك إلا للمستخدمين ذوي الدور MEMBER فقط."}
+            )
+        if self.birth_date and self.birth_date >= timezone.localdate():
+            raise ValidationError(
+                {"birth_date": "تاريخ الميلاد يجب أن يكون في الماضي."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        is_new = self.pk is None
+        super().save(*args, **kwargs)
+        if is_new and not self.code:
+            self.code = f"GYM-{self.pk:04d}"
+            MemberProfile.objects.filter(pk=self.pk).update(code=self.code)
 
     def __str__(self):
         return f"{self.code} - {self.user.full_name}"
